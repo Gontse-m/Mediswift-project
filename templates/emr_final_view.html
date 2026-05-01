@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final EMR - MediSwift</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans py-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200">
+        
+        <div class="bg-green-600 px-8 py-4 flex justify-between items-center text-white">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">✅</span>
+                <div>
+                    <h1 class="font-bold text-lg">Consultation Finalized</h1>
+                    <p class="text-green-100 text-xs">Email & Voice Note Sent to Patient</p>
+                </div>
+            </div>
+            <a href="/doctor_view" class="bg-white text-green-700 px-6 py-2 rounded-full font-bold hover:bg-green-50 transition shadow-sm text-sm">
+                ← Return to Queue
+            </a>
+        </div>
+
+        <div class="p-10">
+            <div class="border-b border-gray-300 pb-6 mb-6 flex justify-between items-start">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">Medical Record</h2>
+                    <p class="text-gray-500 mt-1">MediClinic • Electronic Medical Record System</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xl font-bold text-gray-800">{{ patient.first_name }} {{ patient.last_name }}</p>
+                    <p class="text-sm text-gray-500">ID: #{{ note.id }} • {{ note.created_at.strftime('%Y-%m-%d') }}</p>
+                </div>
+            </div>
+
+            <div id="emrContent" class="prose max-w-none text-gray-800">
+                </div>
+
+            <div class="mt-12 pt-6 border-t border-gray-200 flex justify-between items-center text-gray-400 text-sm">
+                <p>Electronically Signed by Dr. Smith</p>
+                <div class="flex gap-4">
+                    <button onclick="window.print()" class="hover:text-gray-600 flex items-center gap-1">
+                        🖨️ Print Record
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Convert the raw text from Python into nice HTML
+        const rawText = `{{ note.ai_emr_text }}`;
+        document.getElementById('emrContent').innerHTML = marked.parse(rawText);
+    </script>
+
+</body>
+</html>

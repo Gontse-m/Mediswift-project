@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review EMR - MediSwift</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans">
+
+    <nav class="bg-white shadow-sm px-8 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">EMR Review Mode</h1>
+        <a href="/doctor_view" class="text-sm text-gray-500 hover:text-red-600 font-medium">← Discard & Return</a>
+    </nav>
+
+    <div class="flex-1 max-w-5xl mx-auto w-full p-6 flex flex-col">
+        
+        <div class="flex justify-between items-end mb-4">
+            <div>
+                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Draft Review</span>
+                <h2 class="text-3xl font-bold text-gray-900 mt-2">{{ patient.first_name }} {{ patient.last_name }}</h2>
+                <p class="text-sm text-gray-500">Note ID: #{{ note.id }}</p>
+            </div>
+            
+            <button onclick="finalizeConsult()" id="publishBtn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-bold shadow-md flex items-center gap-2 transition">
+                <span>Approve, Sign & Send</span>
+            </button>
+        </div>
+
+        <div class="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+            <div class="bg-gray-50 px-6 py-3 border-b border-gray-200 flex justify-between items-center">
+                <span class="text-xs font-bold text-gray-400 uppercase">Editable Medical Record</span>
+                <span class="text-xs text-gray-400">Standard Markdown Formatting</span>
+            </div>
+            
+            <textarea id="finalEmr" class="flex-1 w-full p-8 outline-none resize-none font-mono text-sm leading-relaxed text-gray-800" spellcheck="false">{{ note.ai_emr_text }}</textarea>
+        </div>
+        
+        <p class="text-center text-gray-400 text-xs mt-4">
+            By clicking Approve, you certify this record is accurate and authorize the AI to generate the patient summary.
+        </p>
+    </div>
+
+    <script>
+        async function finalizeConsult() {
+            const btn = document.getElementById('publishBtn');
+            const originalText = btn.innerHTML;
+            const emrText = document.getElementById('finalEmr').value;
+            
+            // Safer way to get ID from Jinja
+            const noteId = "{{ note.id }}"; 
+
+            // 1. Loading State
+            btn.disabled = true;
+            btn.innerHTML = `<span>Processing (Translation & Audio)...</span>`;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            try {
+                // 2. Send the Edited Text to the Finalize Endpoint
+                const res = await fetch('/api/doctor/finalize', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ 
+                        note_id: noteId,
+                        final_emr_text: emrText 
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    // OLD: window.location.href = "/doctor_view";
+                    // NEW: Go to the "Read Only" page we just created
+                    window.location.href = data.redirect_url; 
+                } 
+
+            } catch (error) {
+                console.error(error);
+                alert("Network Error: Could not save.");
+                resetButton();
+            }
+
+            function resetButton() {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>

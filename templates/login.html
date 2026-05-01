@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MediSwift Secure Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-blue-900 min-h-screen flex items-center justify-center font-sans">
+    <div class="bg-white p-10 rounded-xl shadow-2xl w-full max-w-md">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-gray-800">MediSwift Portal</h1>
+            <p class="text-gray-500 text-sm">Secure Staff Access</p>
+        </div>
+
+        <div class="space-y-4">
+            <input type="text" id="emp_id" class="w-full border p-3 rounded focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Employee ID (e.g. NUR1)">
+            <input type="password" id="password" class="w-full border p-3 rounded focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Password">
+            
+            <button onclick="handleLogin()" id="btn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded transition">
+                Sign In
+            </button>
+            
+            <p id="errorMsg" class="hidden text-red-500 text-center text-sm font-bold bg-red-50 p-2 rounded"></p>
+        </div>
+        
+        <div class="mt-6 text-xs text-gray-400 text-center border-t pt-4">
+            <p><strong>Demo Credentials:</strong></p>
+            <p>Nurse: <code>NUR1</code> / <code>pass</code></p>
+            <p>Doctor: <code>DOC1</code> / <code>pass</code></p>
+        </div>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const id = document.getElementById('emp_id').value;
+            const pw = document.getElementById('password').value;
+            const btn = document.getElementById('btn');
+            const err = document.getElementById('errorMsg');
+
+            btn.disabled = true; btn.innerText = "Authenticating...";
+            err.classList.add('hidden');
+
+            try {
+                // Use relative path '/api/login' (Browser handles the domain automatically)
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ employee_id: id, password: pw }),
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    // Redirect to the Flask Template Routes
+                    if (data.role === 'nurse') window.location.href = '/nurse_view';
+                    if (data.role === 'doctor') window.location.href = '/doctor_view';
+                } else {
+                    err.innerText = "⚠️ Access Denied: Check ID or Password";
+                    err.classList.remove('hidden');
+                }
+            } catch (e) {
+                console.error(e);
+                err.innerText = "❌ Connection Error: Server unreachable";
+                err.classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerText = "Sign In";
+            }
+        }
+    </script>
+</body>
+</html>
